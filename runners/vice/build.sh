@@ -52,9 +52,15 @@ BuildProject() {
 PackageProject() {
     cd $root_dir
     mkdir -p $add_lib64_dir
-    cp -v /usr/lib/x86_64-linux-gnu/libSDL2_image* $add_lib64_dir
-    cp -v $open_cbm_source_dir/opencbm/lib/libopencbm.so* $add_lib64_dir
+    copy_links_and_file /usr/lib/x86_64-linux-gnu $add_lib64_dir libSDL2_image.so
+    copy_links_and_file /usr/lib/x86_64-linux-gnu $add_lib64_dir libSDL2_image-2.0.so
+    copy_links_and_file /usr/lib/x86_64-linux-gnu $add_lib64_dir libSDL2_image.a
 
+    # OpenCBM for reading disc frive and tape files.
+    copy_links_and_file $open_cbm_source_dir/opencbm/lib $add_lib64_dir libopencbm.so
+    copy_links_and_file $open_cbm_source_dir/opencbm/lib $add_lib64_dir libopencbm.a
+
+    # For creating
     cp -v bin/* $add_bin_dir
     cp -v $disk_to_rom_source_dir/disk2easyflash.py $add_bin_dir
 
@@ -63,7 +69,8 @@ PackageProject() {
     tar czf ${dest_file} ${runner_name}
     mkdir -p $publish_dir
     cp -v $dest_file $publish_dir
-    rm -rf ${source_dir} ${bin_dir}
+
+#    rm -rf ${source_dir} ${bin_dir}
 }
 
 
@@ -106,6 +113,7 @@ else
     GetOpenCBMSources
     BuildOpenCBMLib
 
+    #GetStableRelease
     GetSources
     BuildProject
     PackageProject
