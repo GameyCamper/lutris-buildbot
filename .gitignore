@@ -1,6 +1,6 @@
 .vagrant
 builds
-runners/wine/wine-src
+runners/*/*-src
 
 # Build artifacts and output directories
 **/build/
@@ -11,6 +11,8 @@ tools/gogdl/*.tar.xz
 tools/vkd3d/vkd3d-*/
 tools/vkd3d/*.tar.*
 tools/winetricks/winetricks/
+/runners/vice/vice/
 /runners/vice/OpenCBM/
 /runners/vice/Disk2Easyflash-v1/
+/runners/b2/b2/
 **/*.tar.gz
