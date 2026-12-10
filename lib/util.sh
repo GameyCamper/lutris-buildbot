@@ -29,7 +29,42 @@ function clone {
     fi
 }
 
+
 function install_deps {
     echo "Installing $@"
     sudo DEBIAN_FRONTEND=noninteractive /usr/bin/apt-get install -y --yes $@
 }
+
+
+function copy_links_and_file {
+    local source="$1"
+    local destination="$2"
+    local filename="$3"
+    local count=${4:-0}
+
+    if [ $count -gt 100 ]; then
+        echo "Error: copy_links_and_file() is looping"
+        exit 1
+    fi
+
+    if [[ ! -e "$source/$filename" && ! -L "$source/$filename" ]]; then
+        echo "Error: Source does not exist: $source/$filename"
+        return 1
+    fi
+
+    # If this is a symbolic link
+    if [[ -L "$source/$filename" ]]; then
+        local link_target=$(readlink "$source/$filename")
+        # Note: later enhancement may be to check the folders are the same.
+
+        copy_links_and_file $source $destination $link_target $(( count + 1 ))
+
+        # Recreate the symbolic link
+        ln -sfv "$destination/$link_target" "$destination/$filename"
+    else
+        # Normal file
+        cp -pfv "$source/$filename" "$destination"
+    fi
+}
+
+
